@@ -44,6 +44,7 @@ func NewRootCmd(stdin io.Reader, stdout, stderr io.Writer, defaultConfigPath str
 		newUpdateCmd(opts),
 		newRemoveCmd(opts),
 		newConfigCmd(opts),
+		newServeCmd(opts),
 	)
 	return cmd
 }

@@ -20,7 +20,8 @@ type Config struct {
 }
 
 type Server struct {
-	Listen string `yaml:"listen"`
+	Listen      string `yaml:"listen"`
+	CaddyListen string `yaml:"caddy_listen"`
 }
 
 type Database struct {
@@ -40,7 +41,7 @@ type Logging struct {
 
 func Default() Config {
 	return Config{
-		Server:   Server{Listen: ":8080"},
+		Server:   Server{Listen: ":8080", CaddyListen: ":8081"},
 		Database: Database{Path: "data/vines.db"},
 		DNS:      DNS{AutoDetect: true},
 		Logging:  Logging{Level: "info"},
@@ -84,6 +85,7 @@ func applyEnvironment(cfg *Config) {
 		value *string
 	}{
 		{"VINES_LISTEN", &cfg.Server.Listen},
+		{"VINES_CADDY_LISTEN", &cfg.Server.CaddyListen},
 		{"VINES_DATABASE_PATH", &cfg.Database.Path},
 		{"VINES_DNS_CNAME", &cfg.DNS.CNAME},
 		{"VINES_DNS_IPV4", &cfg.DNS.IPv4},
@@ -125,6 +127,9 @@ func Write(path string, cfg Config, overwrite bool) error {
 func (cfg Config) Validate() error {
 	if cfg.Server.Listen == "" {
 		return errors.New("server.listen is required")
+	}
+	if cfg.Server.CaddyListen == "" {
+		return errors.New("server.caddy_listen is required")
 	}
 	if cfg.Database.Path == "" {
 		return errors.New("database.path is required")
