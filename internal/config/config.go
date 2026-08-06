@@ -70,11 +70,31 @@ func Load(path string) (Config, error) {
 	if err := decoder.Decode(&cfg); err != nil {
 		return Config{}, fmt.Errorf("decode config: %w", err)
 	}
+	applyEnvironment(&cfg)
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err
 	}
 	cfg.Database.Path = resolveRelativeTo(path, cfg.Database.Path)
 	return cfg, nil
+}
+
+func applyEnvironment(cfg *Config) {
+	overrides := []struct {
+		name  string
+		value *string
+	}{
+		{"VINES_LISTEN", &cfg.Server.Listen},
+		{"VINES_DATABASE_PATH", &cfg.Database.Path},
+		{"VINES_DNS_CNAME", &cfg.DNS.CNAME},
+		{"VINES_DNS_IPV4", &cfg.DNS.IPv4},
+		{"VINES_DNS_IPV6", &cfg.DNS.IPv6},
+		{"VINES_LOG_LEVEL", &cfg.Logging.Level},
+	}
+	for _, override := range overrides {
+		if value, ok := os.LookupEnv(override.name); ok {
+			*override.value = value
+		}
+	}
 }
 
 func Write(path string, cfg Config, overwrite bool) error {
