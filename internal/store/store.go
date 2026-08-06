@@ -13,10 +13,12 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+// Store persists domain mappings in SQLite.
 type Store struct {
 	db *sql.DB
 }
 
+// Open opens path, configures SQLite, and applies the schema.
 func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, fmt.Errorf("create database directory: %w", err)
@@ -35,10 +37,12 @@ func Open(path string) (*Store, error) {
 	return store, nil
 }
 
+// Close closes the underlying database.
 func (s *Store) Close() error {
 	return s.db.Close()
 }
 
+// Create inserts a domain mapping.
 func (s *Store) Create(ctx context.Context, mapping domain.Mapping) error {
 	_, err := s.db.ExecContext(ctx, `
 		INSERT INTO mappings (hostname, destination, status_code, enabled)
@@ -51,6 +55,7 @@ func (s *Store) Create(ctx context.Context, mapping domain.Mapping) error {
 	return nil
 }
 
+// Get returns the mapping for an exact normalized hostname.
 func (s *Store) Get(ctx context.Context, hostname string) (domain.Mapping, error) {
 	row := s.db.QueryRowContext(ctx, `
 		SELECT hostname, destination, status_code, enabled, created_at, updated_at
@@ -58,6 +63,7 @@ func (s *Store) Get(ctx context.Context, hostname string) (domain.Mapping, error
 	return scanMapping(row)
 }
 
+// List returns every mapping ordered by hostname.
 func (s *Store) List(ctx context.Context) ([]domain.Mapping, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT hostname, destination, status_code, enabled, created_at, updated_at
@@ -78,6 +84,7 @@ func (s *Store) List(ctx context.Context) ([]domain.Mapping, error) {
 	return mappings, rows.Err()
 }
 
+// Update replaces the mutable values of an existing mapping.
 func (s *Store) Update(ctx context.Context, mapping domain.Mapping) error {
 	result, err := s.db.ExecContext(ctx, `
 		UPDATE mappings
@@ -91,6 +98,7 @@ func (s *Store) Update(ctx context.Context, mapping domain.Mapping) error {
 	return requireChanged(result)
 }
 
+// Delete removes a mapping by hostname.
 func (s *Store) Delete(ctx context.Context, hostname string) error {
 	result, err := s.db.ExecContext(ctx, "DELETE FROM mappings WHERE hostname = ?", hostname)
 	if err != nil {

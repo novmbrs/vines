@@ -6,6 +6,7 @@ import (
 	"strings"
 )
 
+// New returns a JSON slog logger at the configured level.
 func New(output io.Writer, configuredLevel string) *slog.Logger {
 	level := slog.LevelInfo
 	switch strings.ToLower(configuredLevel) {

@@ -12,10 +12,12 @@ import (
 	"github.com/novmbrs/vines/internal/domain"
 )
 
+// MappingStore provides hostname lookups to the HTTP handlers.
 type MappingStore interface {
 	Get(context.Context, string) (domain.Mapping, error)
 }
 
+// RedirectHandler redirects enabled hostnames to their exact stored destination.
 func RedirectHandler(store MappingStore) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hostname, err := requestHostname(r.Host)
@@ -33,6 +35,7 @@ func RedirectHandler(store MappingStore) http.Handler {
 	})
 }
 
+// CaddyHandler serves private health and on-demand TLS authorization endpoints.
 func CaddyHandler(store MappingStore) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -54,6 +57,7 @@ func CaddyHandler(store MappingStore) http.Handler {
 	return mux
 }
 
+// LogRequests records public HTTP requests as structured slog events.
 func LogRequests(logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()

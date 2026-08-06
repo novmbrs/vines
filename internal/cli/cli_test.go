@@ -34,7 +34,7 @@ func TestMappingCommands(t *testing.T) {
 func run(t *testing.T, configPath string, args ...string) string {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	cmd := NewRootCmd(strings.NewReader(""), &stdout, &stderr, configPath)
+	cmd := newRootCmd(strings.NewReader(""), &stdout, &stderr, configPath)
 	cmd.SetArgs(args)
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("vines %v: %v; stderr: %s", args, err, stderr.String())

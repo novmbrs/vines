@@ -9,12 +9,14 @@ import (
 	"time"
 )
 
+// Server runs the public redirect and private Caddy HTTP servers together.
 type Server struct {
 	public *http.Server
 	caddy  *http.Server
 	logger *slog.Logger
 }
 
+// New constructs a Server with production HTTP timeouts.
 func New(publicAddress, caddyAddress string, store MappingStore, logger *slog.Logger) *Server {
 	return &Server{
 		public: configuredServer(publicAddress, LogRequests(logger, RedirectHandler(store))),
@@ -23,6 +25,7 @@ func New(publicAddress, caddyAddress string, store MappingStore, logger *slog.Lo
 	}
 }
 
+// Run serves until the context is canceled or either listener fails.
 func (s *Server) Run(ctx context.Context) error {
 	publicListener, err := net.Listen("tcp", s.public.Addr)
 	if err != nil {

@@ -15,6 +15,7 @@ import (
 
 const envConfigPath = "VINES_CONFIG"
 
+// Config contains all runtime settings for Vines.
 type Config struct {
 	Server   Server   `yaml:"server"`
 	Database Database `yaml:"database"`
@@ -22,15 +23,18 @@ type Config struct {
 	Logging  Logging  `yaml:"logging"`
 }
 
+// Server configures the public redirect and private Caddy listeners.
 type Server struct {
 	Listen      string `yaml:"listen"`
 	CaddyListen string `yaml:"caddy_listen"`
 }
 
+// Database configures SQLite persistence.
 type Database struct {
 	Path string `yaml:"path"`
 }
 
+// DNS configures the records printed after adding a mapping.
 type DNS struct {
 	CNAME      string `yaml:"cname"`
 	IPv4       string `yaml:"ipv4,omitempty"`
@@ -38,10 +42,12 @@ type DNS struct {
 	AutoDetect bool   `yaml:"auto_detect"`
 }
 
+// Logging configures structured application logs.
 type Logging struct {
 	Level string `yaml:"level"`
 }
 
+// Default returns a configuration suitable for a local single-host install.
 func Default() Config {
 	return Config{
 		Server:   Server{Listen: ":8080", CaddyListen: "127.0.0.1:8081"},
@@ -51,6 +57,7 @@ func Default() Config {
 	}
 }
 
+// DefaultPath returns VINES_CONFIG or the operating system's user config path.
 func DefaultPath() (string, error) {
 	if path := os.Getenv(envConfigPath); path != "" {
 		return path, nil
@@ -62,6 +69,7 @@ func DefaultPath() (string, error) {
 	return filepath.Join(dir, "vines", "config.yaml"), nil
 }
 
+// Load decodes, overlays environment variables, validates, and resolves a config.
 func Load(path string) (Config, error) {
 	contents, err := os.ReadFile(path)
 	if err != nil {
@@ -118,6 +126,7 @@ func applyEnvironment(cfg *Config) error {
 	return nil
 }
 
+// Write stores cfg at path with owner-only permissions.
 func Write(path string, cfg Config, overwrite bool) error {
 	if err := cfg.Validate(); err != nil {
 		return err
@@ -143,6 +152,7 @@ func Write(path string, cfg Config, overwrite bool) error {
 	return nil
 }
 
+// Validate checks required fields and supported values.
 func (cfg Config) Validate() error {
 	if cfg.Server.Listen == "" {
 		return errors.New("server.listen is required")

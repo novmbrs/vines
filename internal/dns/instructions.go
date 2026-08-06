@@ -9,11 +9,13 @@ import (
 	"golang.org/x/net/publicsuffix"
 )
 
+// Addresses contains public IP addresses that can be published in DNS.
 type Addresses struct {
 	IPv4 string
 	IPv6 string
 }
 
+// Detect returns the first globally routable IPv4 and IPv6 interface addresses.
 func Detect() (Addresses, error) {
 	addresses, err := net.InterfaceAddrs()
 	if err != nil {
@@ -22,6 +24,7 @@ func Detect() (Addresses, error) {
 	return detect(addresses), nil
 }
 
+// Instructions returns the DNS records needed for hostname.
 func Instructions(hostname string, cfg config.DNS) []string {
 	cname := strings.TrimSuffix(strings.ToLower(cfg.CNAME), ".")
 	if isSubdomain(hostname) && cname != "" && cname != hostname {

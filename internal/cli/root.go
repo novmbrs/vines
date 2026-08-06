@@ -16,15 +16,16 @@ type options struct {
 	stderr     io.Writer
 }
 
+// Execute runs the Vines command using the process streams and default config path.
 func Execute() error {
 	path, err := config.DefaultPath()
 	if err != nil {
 		return err
 	}
-	return NewRootCmd(os.Stdin, os.Stdout, os.Stderr, path).Execute()
+	return newRootCmd(os.Stdin, os.Stdout, os.Stderr, path).Execute()
 }
 
-func NewRootCmd(stdin io.Reader, stdout, stderr io.Writer, defaultConfigPath string) *cobra.Command {
+func newRootCmd(stdin io.Reader, stdout, stderr io.Writer, defaultConfigPath string) *cobra.Command {
 	opts := &options{configPath: defaultConfigPath, stdin: stdin, stdout: stdout, stderr: stderr}
 	cmd := &cobra.Command{
 		Use:           "vines",
