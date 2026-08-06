@@ -1,3 +1,4 @@
 /data/
 /configs/vines.yaml
+/deployments/fly/fly.toml
 /vines

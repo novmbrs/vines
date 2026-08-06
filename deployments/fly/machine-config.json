@@ -1,0 +1,77 @@
+{
+  "containers": [
+    {
+      "name": "volume-init",
+      "image": "alpine:3.23",
+      "exec": [
+        "/bin/sh",
+        "-c",
+        "mkdir -p /data/vines /data/caddy && chown -R 10001:10001 /data/vines"
+      ],
+      "restart": {
+        "policy": "no"
+      }
+    },
+    {
+      "name": "vines",
+      "image": "ghcr.io/novmbrs/vines:edge",
+      "depends_on": [
+        {
+          "name": "volume-init",
+          "condition": "exited_successfully"
+        }
+      ],
+      "healthchecks": [
+        {
+          "name": "vines-ready",
+          "http": {
+            "port": 8081,
+            "method": "GET",
+            "path": "/healthz",
+            "scheme": "http"
+          },
+          "interval": 10,
+          "timeout": 5,
+          "grace_period": 5,
+          "success_threshold": 1,
+          "failure_threshold": 3
+        }
+      ],
+      "restart": {
+        "policy": "always"
+      }
+    },
+    {
+      "name": "caddy",
+      "image": "caddy:2-alpine",
+      "files": [
+        {
+          "guest_path": "/etc/caddy/Caddyfile",
+          "local_path": "Caddyfile"
+        }
+      ],
+      "depends_on": [
+        {
+          "name": "vines",
+          "condition": "healthy"
+        }
+      ],
+      "healthchecks": [
+        {
+          "name": "caddy-ready",
+          "tcp": {
+            "port": 443
+          },
+          "interval": 10,
+          "timeout": 5,
+          "grace_period": 5,
+          "success_threshold": 1,
+          "failure_threshold": 3
+        }
+      ],
+      "restart": {
+        "policy": "always"
+      }
+    }
+  ]
+}

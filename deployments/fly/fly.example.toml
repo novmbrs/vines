@@ -1,0 +1,45 @@
+app = "replace-with-your-fly-app"
+primary_region = "den"
+
+[build]
+  image = "ghcr.io/novmbrs/vines:edge"
+
+[env]
+  VINES_DATABASE_PATH = "/data/vines/vines.db"
+  VINES_DNS_CNAME = "redirects.example.com"
+  VINES_DNS_IPV4 = ""
+  VINES_DNS_IPV6 = ""
+  VINES_DNS_AUTO_DETECT = "false"
+  VINES_LOG_LEVEL = "info"
+
+[experimental]
+  machine_config = "machine-config.json"
+  container = "vines"
+
+[[mounts]]
+  source = "vines_data"
+  destination = "/data"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 80
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 443
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 443
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

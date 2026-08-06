@@ -99,6 +99,10 @@ To build only the portable Vines image:
 docker build -f build/package/Dockerfile -t vines .
 ```
 
+### Fly.io
+
+A single-Machine, multi-container Fly profile is available under [`deployments/fly`](deployments/fly). It runs the published Vines image beside Caddy with raw HTTP/TLS passthrough and persistent SQLite/certificate storage. The personal `fly.toml` is ignored; copy and edit the tracked example before provisioning the app.
+
 ## Configuration
 
 ```yaml
