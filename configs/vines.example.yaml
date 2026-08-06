@@ -1,0 +1,19 @@
+server:
+  listen: :8080
+  # This port is reachable only inside the private Compose network.
+  caddy_listen: :8081
+
+database:
+  path: /var/lib/vines/vines.db
+
+dns:
+  # Subdomains are pointed here with CNAME records. Point this hostname to
+  # the server itself with A/AAAA records first.
+  cname: redirects.your-domain.example
+  # Explicit addresses take precedence over interface auto-detection.
+  ipv4: ""
+  ipv6: ""
+  auto_detect: true
+
+logging:
+  level: info

@@ -23,8 +23,9 @@ func Detect() (Addresses, error) {
 }
 
 func Instructions(hostname string, cfg config.DNS) []string {
-	if isSubdomain(hostname) && cfg.CNAME != "" {
-		return []string{fmt.Sprintf("CNAME  %s  %s", hostname, strings.TrimSuffix(cfg.CNAME, ".")+".")}
+	cname := strings.TrimSuffix(strings.ToLower(cfg.CNAME), ".")
+	if isSubdomain(hostname) && cname != "" && cname != hostname {
+		return []string{fmt.Sprintf("CNAME  %s  %s", hostname, cname+".")}
 	}
 
 	addresses := Addresses{IPv4: cfg.IPv4, IPv6: cfg.IPv6}

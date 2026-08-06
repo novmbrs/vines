@@ -30,3 +30,11 @@ func TestInstructions(t *testing.T) {
 		t.Fatalf("unexpected apex instructions: %v", got)
 	}
 }
+
+func TestCanonicalHostnameDoesNotPointToItself(t *testing.T) {
+	cfg := config.DNS{CNAME: "redirects.example.com", IPv4: "1.1.1.1"}
+	want := []string{"A      redirects.example.com  1.1.1.1"}
+	if got := Instructions("redirects.example.com", cfg); !slices.Equal(got, want) {
+		t.Fatalf("unexpected canonical hostname instructions: %v", got)
+	}
+}

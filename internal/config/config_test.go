@@ -40,3 +40,21 @@ func TestLoadRejectsUnknownFields(t *testing.T) {
 		t.Fatal("expected unknown field error")
 	}
 }
+
+func TestLoadAppliesEnvironmentOverrides(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := Write(path, Default(), false); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("VINES_DNS_CNAME", "Edge.Example.COM.")
+	t.Setenv("VINES_DNS_IPV6", "2606:4700:4700::1111")
+	t.Setenv("VINES_DNS_AUTO_DETECT", "false")
+
+	loaded, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.DNS.CNAME != "edge.example.com" || loaded.DNS.IPv6 != "2606:4700:4700::1111" || loaded.DNS.AutoDetect {
+		t.Fatalf("environment overrides were not applied: %#v", loaded.DNS)
+	}
+}

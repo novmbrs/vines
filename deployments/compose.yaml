@@ -1,0 +1,36 @@
+name: vines
+
+services:
+  vines:
+    build:
+      context: ..
+      dockerfile: build/package/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - ../configs/vines.yaml:/etc/vines/config.yaml:ro
+      - vines-data:/var/lib/vines
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      vines:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ../configs/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  vines-data:
+  caddy-data:
+  caddy-config:

@@ -3,10 +3,13 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
+	"github.com/novmbrs/vines/internal/domain"
 	"gopkg.in/yaml.v3"
 )
 
@@ -41,7 +44,7 @@ type Logging struct {
 
 func Default() Config {
 	return Config{
-		Server:   Server{Listen: ":8080", CaddyListen: ":8081"},
+		Server:   Server{Listen: ":8080", CaddyListen: "127.0.0.1:8081"},
 		Database: Database{Path: "data/vines.db"},
 		DNS:      DNS{AutoDetect: true},
 		Logging:  Logging{Level: "info"},
@@ -71,7 +74,15 @@ func Load(path string) (Config, error) {
 	if err := decoder.Decode(&cfg); err != nil {
 		return Config{}, fmt.Errorf("decode config: %w", err)
 	}
-	applyEnvironment(&cfg)
+	if err := applyEnvironment(&cfg); err != nil {
+		return Config{}, err
+	}
+	if cfg.DNS.CNAME != "" {
+		cfg.DNS.CNAME, err = domain.NormalizeHostname(cfg.DNS.CNAME)
+		if err != nil {
+			return Config{}, fmt.Errorf("dns.cname: %w", err)
+		}
+	}
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err
 	}
@@ -79,7 +90,7 @@ func Load(path string) (Config, error) {
 	return cfg, nil
 }
 
-func applyEnvironment(cfg *Config) {
+func applyEnvironment(cfg *Config) error {
 	overrides := []struct {
 		name  string
 		value *string
@@ -97,6 +108,14 @@ func applyEnvironment(cfg *Config) {
 			*override.value = value
 		}
 	}
+	if value, ok := os.LookupEnv("VINES_DNS_AUTO_DETECT"); ok {
+		autoDetect, err := strconv.ParseBool(value)
+		if err != nil {
+			return fmt.Errorf("VINES_DNS_AUTO_DETECT: %w", err)
+		}
+		cfg.DNS.AutoDetect = autoDetect
+	}
+	return nil
 }
 
 func Write(path string, cfg Config, overwrite bool) error {
@@ -133,6 +152,18 @@ func (cfg Config) Validate() error {
 	}
 	if cfg.Database.Path == "" {
 		return errors.New("database.path is required")
+	}
+	if cfg.DNS.IPv4 != "" {
+		ip := net.ParseIP(cfg.DNS.IPv4)
+		if ip == nil || ip.To4() == nil {
+			return errors.New("dns.ipv4 must be an IPv4 address")
+		}
+	}
+	if cfg.DNS.IPv6 != "" {
+		ip := net.ParseIP(cfg.DNS.IPv6)
+		if ip == nil || ip.To4() != nil {
+			return errors.New("dns.ipv6 must be an IPv6 address")
+		}
 	}
 	switch strings.ToLower(cfg.Logging.Level) {
 	case "debug", "info", "warn", "error":
