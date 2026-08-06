@@ -14,7 +14,7 @@ func TestWriteAndLoad(t *testing.T) {
 	if err := Write(path, cfg, false); err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o600 {
+	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o644 {
 		t.Fatalf("config permissions: %v, %v", info, err)
 	}
 

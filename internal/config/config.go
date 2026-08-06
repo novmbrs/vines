@@ -126,7 +126,7 @@ func applyEnvironment(cfg *Config) error {
 	return nil
 }
 
-// Write stores cfg at path with owner-only permissions.
+// Write stores cfg at path with portable, non-secret configuration permissions.
 func Write(path string, cfg Config, overwrite bool) error {
 	if err := cfg.Validate(); err != nil {
 		return err
@@ -146,7 +146,7 @@ func Write(path string, cfg Config, overwrite bool) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return fmt.Errorf("create config directory: %w", err)
 	}
-	if err := os.WriteFile(path, contents, 0o600); err != nil {
+	if err := os.WriteFile(path, contents, 0o644); err != nil {
 		return fmt.Errorf("write config: %w", err)
 	}
 	return nil
