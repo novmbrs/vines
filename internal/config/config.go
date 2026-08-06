@@ -149,6 +149,9 @@ func Write(path string, cfg Config, overwrite bool) error {
 	if err := os.WriteFile(path, contents, 0o644); err != nil {
 		return fmt.Errorf("write config: %w", err)
 	}
+	if err := os.Chmod(path, 0o644); err != nil {
+		return fmt.Errorf("set config permissions: %w", err)
+	}
 	return nil
 }
 
