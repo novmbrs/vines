@@ -1,0 +1,15 @@
+server:
+  listen: :8080
+  caddy_listen: :8081
+
+database:
+  path: /var/lib/vines/vines.db
+
+dns:
+  cname: ""
+  ipv4: ""
+  ipv6: ""
+  auto_detect: true
+
+logging:
+  level: info
