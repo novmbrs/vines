@@ -23,7 +23,7 @@ Vines is infrastructure-agnostic. The included container and Compose setup can r
 
 ## Install from source
 
-Go 1.26 or newer is required.
+Required Go 1.26, older versions probably also work fine.
 
 ```sh
 go install github.com/novmbrs/vines/cmd/vines@latest
@@ -103,37 +103,37 @@ docker build -f build/package/Dockerfile -t vines .
 
 ```yaml
 server:
-  listen: :8080
-  caddy_listen: 127.0.0.1:8081
+    listen: :8080
+    caddy_listen: 127.0.0.1:8081
 
 database:
-  path: data/vines.db
+    path: data/vines.db
 
 dns:
-  cname: redirects.example.net
-  ipv4: 203.0.113.10
-  ipv6: ""
-  auto_detect: true
+    cname: redirects.example.net
+    ipv4: 203.0.113.10
+    ipv6: ""
+    auto_detect: true
 
 logging:
-  level: info
+    level: info
 ```
 
 Relative database paths are resolved relative to the configuration file. Supported log levels are `debug`, `info`, `warn`, and `error`. Unknown YAML fields are rejected to catch mistakes.
 
 Environment overrides are useful in containers:
 
-| Variable | Configuration field |
-| --- | --- |
-| `VINES_CONFIG` | configuration file path |
-| `VINES_LISTEN` | `server.listen` |
-| `VINES_CADDY_LISTEN` | `server.caddy_listen` |
-| `VINES_DATABASE_PATH` | `database.path` |
-| `VINES_DNS_CNAME` | `dns.cname` |
-| `VINES_DNS_IPV4` | `dns.ipv4` |
-| `VINES_DNS_IPV6` | `dns.ipv6` |
-| `VINES_DNS_AUTO_DETECT` | `dns.auto_detect` |
-| `VINES_LOG_LEVEL` | `logging.level` |
+| Variable                | Configuration field     |
+| ----------------------- | ----------------------- |
+| `VINES_CONFIG`          | configuration file path |
+| `VINES_LISTEN`          | `server.listen`         |
+| `VINES_CADDY_LISTEN`    | `server.caddy_listen`   |
+| `VINES_DATABASE_PATH`   | `database.path`         |
+| `VINES_DNS_CNAME`       | `dns.cname`             |
+| `VINES_DNS_IPV4`        | `dns.ipv4`              |
+| `VINES_DNS_IPV6`        | `dns.ipv6`              |
+| `VINES_DNS_AUTO_DETECT` | `dns.auto_detect`       |
+| `VINES_LOG_LEVEL`       | `logging.level`         |
 
 ## Caddy integration
 
@@ -157,8 +157,6 @@ https:// {
 For a same-host installation outside Compose, keep `server.caddy_listen` on its default loopback address and use `http://127.0.0.1:8081/allow` in Caddy. Never expose the Caddy authorization listener publicly.
 
 ## Project layout
-
-The repository follows the applicable parts of the [golang-standards/project-layout](https://github.com/golang-standards/project-layout):
 
 ```text
 cmd/vines/           executable entrypoint
