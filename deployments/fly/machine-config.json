@@ -1,18 +1,6 @@
 {
   "containers": [
     {
-      "name": "volume-init",
-      "image": "alpine:3.23",
-      "exec": [
-        "/bin/sh",
-        "-c",
-        "mkdir -p /data/vines /data/caddy && chown -R 10001:10001 /data/vines"
-      ],
-      "restart": {
-        "policy": "no"
-      }
-    },
-    {
       "name": "vines",
       "image": "ghcr.io/novmbrs/vines:edge",
       "depends_on": [
@@ -39,6 +27,18 @@
       ],
       "restart": {
         "policy": "always"
+      }
+    },
+    {
+      "name": "volume-init",
+      "image": "alpine:3.23",
+      "exec": [
+        "/bin/sh",
+        "-c",
+        "mkdir -p /data/vines /data/caddy && chown -R 10001:10001 /data/vines"
+      ],
+      "restart": {
+        "policy": "no"
       }
     },
     {
